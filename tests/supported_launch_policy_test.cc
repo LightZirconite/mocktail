@@ -311,6 +311,42 @@ TEST(GraphicsLaunchPolicyTest, RequestsMesaEtc2ForRadvOrAmdOnlyHosts) {
   EXPECT_FALSE(ShouldRequestMesaEtc2(nullptr, false, false, false));
 }
 
+int RunShowFpsProbe(const char* show_fps, const char* backend,
+                    const char* mangohud, const char* expected) {
+  unsetenv("MANGOHUD");
+  if (mangohud != nullptr) setenv("MANGOHUD", mangohud, 1);
+  setenv("MOCKTAIL_SHOW_FPS", show_fps, 1);
+  setenv("MOCKTAIL_GRAPHICS_BACKEND", backend, 1);
+  const ProcessEnvironment environment;
+  if (!ApplyGraphicsLaunchPolicy(RuntimeConfig::FromEnvironment(environment))) {
+    return 50;
+  }
+  const char* actual = getenv("MANGOHUD");
+  if (expected == nullptr) return actual == nullptr ? 0 : 51;
+  return actual != nullptr && std::string(actual) == expected ? 0 : 52;
+}
+
+void ExpectShowFps(const char* show_fps, const char* backend,
+                   const char* mangohud, const char* expected) {
+  const pid_t child = fork();
+  ASSERT_GE(child, 0);
+  if (child == 0) {
+    std::_Exit(RunShowFpsProbe(show_fps, backend, mangohud, expected));
+  }
+  int status = 0;
+  ASSERT_EQ(waitpid(child, &status, 0), child);
+  ASSERT_TRUE(WIFEXITED(status));
+  EXPECT_EQ(WEXITSTATUS(status), 0);
+}
+
+TEST(GraphicsLaunchPolicyTest, ShowFpsEnablesMangoHudOnlyForDirectVulkan) {
+  ExpectShowFps("1", "direct-vulkan", nullptr, "1");
+  ExpectShowFps("0", "direct-vulkan", nullptr, nullptr);
+  ExpectShowFps("1", "opengl", nullptr, nullptr);
+  // An explicit user choice wins.
+  ExpectShowFps("1", "direct-vulkan", "0", "0");
+}
+
 TEST(GraphicsLaunchPolicyTest, LeavesOtherDriversAndBackendsAlone) {
   ExpectEtc2Policy("/test/nvidia_icd.json", nullptr, nullptr, nullptr);
   ExpectEtc2Policy("/test/intel_icd.json", nullptr, nullptr, nullptr);

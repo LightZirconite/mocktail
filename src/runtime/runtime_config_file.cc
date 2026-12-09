@@ -174,6 +174,7 @@ bool ValidateAndMap(const ValueMap& yaml, ValueMap* environment,
       "graphics.frame_rate_limit",
       "graphics.vsync",
       "graphics.present_mode",
+      "graphics.show_fps",
       "performance.multithreaded_rendering",
       "performance.physics_worker_mode",
       "performance.memory_limit_mb",
@@ -346,6 +347,14 @@ bool ValidateAndMap(const ValueMap& yaml, ValueMap* environment,
       return false;
     }
     (*environment)["MOCKTAIL_PRESENT_MODE"] = *mode;
+  }
+  if (const auto show_fps = value("graphics.show_fps"); show_fps.has_value()) {
+    bool parsed = false;
+    if (!ParseBoolean(*show_fps, &parsed)) {
+      *error = "graphics.show_fps must be true or false";
+      return false;
+    }
+    (*environment)["MOCKTAIL_SHOW_FPS"] = parsed ? "1" : "0";
   }
   if (const auto multithreaded_rendering =
           value("performance.multithreaded_rendering");
@@ -919,6 +928,8 @@ bool ExportRuntimeConfigEnvironment(const RuntimeConfig& config,
                           FrameRateValue(config.frame_rate()), error) &&
       SetEnvironmentValue("MOCKTAIL_VSYNC", config.vsync_mode(), error) &&
       SetEnvironmentValue("MOCKTAIL_PRESENT_MODE", config.present_mode(), error) &&
+      SetEnvironmentValue("MOCKTAIL_SHOW_FPS", config.show_fps() ? "1" : "0",
+                          error) &&
       SetEnvironmentValue(
           "MOCKTAIL_MULTITHREADED_RENDERING",
           config.performance().multithreaded_rendering ? "1" : "0", error) &&

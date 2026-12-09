@@ -55,6 +55,11 @@ graphics:
   # presentation override, native Wayland auto uses mailbox when supported.
   # Roblox's Basic Settings continue to control the frame-rate cap.
   # present_mode: auto
+  # Boolean (default: false): show FPS and frame times in game through the
+  # MangoHud Vulkan overlay (direct-vulkan only). MangoHud must be installed:
+  # the mangohud package, or the Flatpak extension
+  # org.freedesktop.Platform.VulkanLayer.MangoHud. Right Shift+F12 toggles it.
+  show_fps: false
 
 performance:
   # Boolean (default: false): size Roblox scheduler/render queues from every
