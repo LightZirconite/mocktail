@@ -1,16 +1,24 @@
-# Mocktail
+# Mocktail (LightZirconite edition)
 
-[![CI](https://github.com/komaruworld/mocktail/actions/workflows/ci.yml/badge.svg)](https://github.com/komaruworld/mocktail/actions/workflows/ci.yml)
-[![Stars](https://img.shields.io/github/stars/komaruworld/mocktail?style=flat&logo=github)](https://github.com/komaruworld/mocktail/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/komaruworld/mocktail/total?logo=github)](https://github.com/komaruworld/mocktail/releases/latest)
+[![Release](https://img.shields.io/github/v/release/LightZirconite/mocktail?include_prereleases&label=release)](https://github.com/LightZirconite/mocktail/releases/tag/continuous)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Discord](https://img.shields.io/discord/1543955607869063269?label=discord)](https://discord.gg/rhgpfcmFSD)
 
 Mocktail runs the Android `x86_64` Roblox client on Linux and has experimental
-`aarch64` builds for the Android `arm64-v8a` client. It also runs in a Linux
-userspace hosted by FreeBSD's Linuxulator. Mocktail provides the Android ABI
-and JNI pieces the client expects, then connects them to SDL3 and Vulkan or
-OpenGL on the Linux side.
+`aarch64` builds for the Android `arm64-v8a` client. It provides the Android
+ABI and JNI pieces the client expects, then connects them to SDL3 and Vulkan
+or OpenGL on the Linux side.
+
+This is a personal fork of [komaruworld/mocktail](https://github.com/komaruworld/mocktail),
+tuned for AMD GPUs and the Steam Deck. On top of the original project it adds:
+
+- **Faster texture loading.** Roblox ships phone-compressed (ETC2/EAC)
+  textures that most desktop GPUs cannot read. Mocktail converts them about
+  three times faster on the CPU, reuses its upload memory, and on AMD-only
+  machines with Mesa (Steam Deck included) lets the GPU decode them instead.
+- **A built-in FPS counter**, drawn at the top of the game and in the window
+  title. See [Show the frame rate](#show-the-frame-rate).
+- **Web pages opened fullscreen** on the same screen as Roblox, with back and
+  close buttons.
 
 Mocktail is an independent community project. It is not affiliated with Roblox
 Corporation or VinegarHQ and does not distribute the Roblox client.
@@ -25,72 +33,95 @@ The APK is checked before any native code is loaded. It is downloaded on first
 launch and is not bundled with Mocktail. The last working copy is kept in case
 an update fails.
 
-## Install with Flatpak
+## Install
 
-Install the stable release from Flathub:
+Every push to `main` is built by GitHub Actions and published to the
+[continuous release](https://github.com/LightZirconite/mocktail/releases/tag/continuous).
+Pick the line for your system and paste it into a terminal. Remove any other
+Mocktail install first (see [Switching from the original Mocktail](#switching-from-the-original-mocktail)).
 
-```bash
-flatpak install flathub space.bigrat.mocktail
-flatpak run space.bigrat.mocktail
-```
-
-Nightly builds are produced automatically from the latest `main` branch:
+**Arch Linux, CachyOS, Manjaro**
 
 ```bash
-flatpak install --user https://mocktail.bigrat.space/mocktail.flatpakref
-flatpak run space.bigrat.mocktail
+curl -fLo /tmp/mocktail.pkg.tar.zst https://github.com/LightZirconite/mocktail/releases/download/continuous/mocktail-nightly.pkg.tar.zst && sudo pacman -U /tmp/mocktail.pkg.tar.zst
 ```
 
-## Install from the AUR
-
-Arch Linux users can install either the pinned source release (`mocktail`) or
-the current development version (`mocktail-git`) with an AUR helper:
+**Flatpak** (any distribution, including SteamOS on the Steam Deck)
 
 ```bash
-paru -S mocktail-git
-# or
-yay -S mocktail-git
+curl -fLo /tmp/Mocktail.flatpak https://github.com/LightZirconite/mocktail/releases/download/continuous/Mocktail-x86_64.flatpak && flatpak install --user -y /tmp/Mocktail.flatpak
 ```
 
-Use `mocktail` instead of `mocktail-git` to build the pinned release from
-source, or install the stable prebuilt package with `paru -S mocktail-bin` or
-`yay -S mocktail-bin`.
-
-## Install with DNF
-
-Fedora 44 users can install either the stable `mocktail` package or the
-`mocktail-nightly` package built from `main`:
+**AppImage** (any distribution, nothing to install, updates itself from this fork)
 
 ```bash
-sudo curl -fsSL https://mocktail.bigrat.space/rpm/mocktail.repo \
-  -o /etc/yum.repos.d/mocktail.repo
-sudo dnf install mocktail
-# or
-sudo dnf install mocktail-nightly
+mkdir -p ~/Applications && curl -fLo ~/Applications/Mocktail.AppImage https://github.com/LightZirconite/mocktail/releases/download/continuous/mocktail-nightly.AppImage && chmod +x ~/Applications/Mocktail.AppImage && ~/Applications/Mocktail.AppImage
 ```
 
-## Install with APT
-
-Ubuntu 26.04 users can install either the stable `mocktail` package or the
-`mocktail-nightly` package built from `main`:
+**Ubuntu 26.04**
 
 ```bash
-sudo install -d -m 0755 /etc/apt/keyrings
-sudo curl -fsSL https://mocktail.bigrat.space/mocktail-packages.gpg \
-  -o /etc/apt/keyrings/mocktail.gpg
-echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/mocktail.gpg] https://mocktail.bigrat.space/apt mocktail main" | \
-  sudo tee /etc/apt/sources.list.d/mocktail.list >/dev/null
-sudo apt update
-sudo apt install mocktail
-# or
-sudo apt install mocktail-nightly
+curl -fLo /tmp/mocktail.deb https://github.com/LightZirconite/mocktail/releases/download/continuous/mocktail-nightly.deb && sudo apt install /tmp/mocktail.deb
 ```
 
-## Direct downloads
+**Fedora 44**
 
-Direct AppImage, DEB, and RPM downloads are available from the
-[Website](https://mocktail.bigrat.space/) and
-[GitHub Releases](https://github.com/komaruworld/mocktail/releases).
+```bash
+curl -fLo /tmp/mocktail.rpm https://github.com/LightZirconite/mocktail/releases/download/continuous/mocktail-nightly.rpm && sudo dnf install /tmp/mocktail.rpm
+```
+
+`aarch64` builds are in the same release (`mocktail-nightly-aarch64.AppImage`,
+`Mocktail-aarch64.flatpak`). The Flatpak bundle is not signed and does not
+update itself: run its line again to update.
+
+On Arch, keep `paru`/`yay` from replacing this build with the AUR package of
+the same name:
+
+```bash
+sudo sed -i '/^\[options\]/a IgnorePkg = mocktail' /etc/pacman.conf
+```
+
+### Switching from the original Mocktail
+
+Flathub, the AUR and the `mocktail.bigrat.space` repositories install the
+original project, not this fork. Find what you have, then remove it:
+
+```bash
+flatpak list --app | grep -i mocktail; pacman -Q 2>/dev/null | grep -i mocktail
+```
+
+```bash
+flatpak uninstall space.bigrat.mocktail
+```
+
+```bash
+sudo pacman -R mocktail-git
+```
+
+Replace `mocktail-git` with the package name the first command printed
+(`mocktail`, `mocktail-bin` or `mocktail-git`).
+
+Uninstalling the Flatpak keeps your Roblox login and settings, and this fork's
+Flatpak uses the same app ID, so it finds them again.
+
+## Show the frame rate
+
+Add `show_fps: true` under `graphics:` in `~/.config/mocktail/config.yaml`
+(Flatpak: `~/.var/app/space.bigrat.mocktail/config/mocktail/config.yaml`):
+
+```yaml
+graphics:
+  show_fps: true
+```
+
+A badge such as `60 FPS | max 17 ms` appears at the top of the game, and in
+the window title. `max` is the slowest frame of the last half second: when it
+jumps, the game stuttered. The figures are also printed every 10 seconds when
+Mocktail runs from a terminal. The in-game badge needs the default
+`direct-vulkan` backend.
+
+Roblox caps itself at 60 FPS by default. To follow your screen's refresh rate
+instead, add `frame_rate_limit: display` under `graphics:`.
 
 <details>
 <summary>Screenshots</summary>
@@ -102,6 +133,7 @@ Direct AppImage, DEB, and RPM downloads are available from the
 ![Roblox experience in Mocktail](assets/screenshots/flatpak-gameplay-lobby.png)
 
 </details>
+
 
 ## FFlag overrides
 
@@ -176,7 +208,7 @@ sudo dnf install gcc-c++ cmake git ninja-build pkgconf-pkg-config lld \
 </details>
 
 ```bash
-git clone --recurse-submodules https://github.com/komaruworld/mocktail.git
+git clone --recurse-submodules https://github.com/LightZirconite/mocktail.git
 cd mocktail
 make build
 ./build/mocktail
@@ -186,9 +218,12 @@ make build
 
 [Apache License 2.0](LICENSE). Third-party components keep their own licenses.
 
-## Support
+## Credits
 
-You can support the project by giving it a star or with cryptocurrency:
+Mocktail is created by [komaruworld](https://github.com/komaruworld) and its
+contributors; see the [original project](https://github.com/komaruworld/mocktail)
+and its [Discord](https://discord.gg/rhgpfcmFSD). You can support the original
+author with cryptocurrency:
 
 - USDT (TON): `UQCi6Yzcc9cOctoij6n_r1K90-OdVxAT0D_xo2UzGKkQaJDY`
 - USDT (TRC20): `TNPMG9Vig2xiuo2r1QqnXRChPH7Vu28Jmx`

@@ -77,10 +77,10 @@ grep -Fq -- \
   Fail 'AUR package embeds a build-tree compatibility manifest path'
 grep -Fq 'pkgbase = mocktail-git' "${AUR_SRCINFO}" ||
   Fail 'AUR package has no generated .SRCINFO metadata'
-grep -Fq 'paru -S mocktail-git' "${README}" ||
-  Fail 'README has no AUR installation instructions'
-grep -Fq 'yay -S mocktail-git' "${README}" ||
-  Fail 'README has no alternative AUR helper command'
+grep -Fq 'releases/download/continuous/mocktail-nightly.pkg.tar.zst && sudo pacman -U' "${README}" ||
+  Fail 'README has no Arch package installation command'
+grep -Fq 'IgnorePkg = mocktail' "${README}" ||
+  Fail 'README does not keep AUR helpers from replacing the Arch package'
 grep -Fq 'LINKER:--no-as-needed' "${STUB_CMAKE}" ||
   Fail 'system shims can lose their host libc dependencies'
 grep -Fq 'MOCKTAIL_MINIZIP_HAS_STREAM_TELL' "${STUB_CMAKE}" ||
@@ -123,9 +123,9 @@ if grep -Fq "'site/**'" "${WORKFLOW}"; then
   Fail 'native packages ignore website changes required by Pages publication'
 fi
 
-grep -Fq 'sudo dnf install mocktail-nightly' "${README}" ||
+grep -Fq 'sudo dnf install /tmp/mocktail.rpm' "${README}" ||
   Fail 'README has no nightly DNF installation command'
-grep -Fq 'sudo apt install mocktail-nightly' "${README}" ||
+grep -Fq 'sudo apt install /tmp/mocktail.deb' "${README}" ||
   Fail 'README has no nightly APT installation command'
 grep -Fq 'Ubuntu 26.04+' "${README}" ||
   Fail 'README has no Ubuntu source dependency guide'
