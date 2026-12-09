@@ -97,6 +97,10 @@ jobs:
               "--gpg-homedir=$RUNNER_TEMP/mocktail-gnupg"
             )
             bundle_keys=(--gpg-keys=mocktail-flatpak.gpg)
+          else
+            # Unpublished bundles are installed directly from a file, so let
+            # `flatpak install` fetch the GNOME runtime from Flathub.
+            bundle_keys=(--runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo)
           fi
           flatpak-builder \
             --arch="$FLATPAK_ARCH" \
