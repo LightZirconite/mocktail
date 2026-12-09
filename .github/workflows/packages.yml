@@ -416,6 +416,10 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+    env:
+      # The signed APT/DNF repositories belong to the upstream repository and
+      # its signing key; forks publish the continuous release only.
+      MOCKTAIL_SIGNED_REPOSITORIES: ${{ github.repository == 'komaruworld/mocktail' }}
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -443,6 +447,7 @@ jobs:
           find release -maxdepth 1 -type f -print
 
       - name: Build package repositories
+        if: env.MOCKTAIL_SIGNED_REPOSITORIES == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -500,6 +505,7 @@ jobs:
           done < <(gh release view continuous --json assets --jq '.assets[].name')
 
       - name: Upload package repositories
+        if: env.MOCKTAIL_SIGNED_REPOSITORIES == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: Mocktail-native-repositories

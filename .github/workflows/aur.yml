@@ -15,6 +15,8 @@ concurrency:
 jobs:
   publish:
     name: Publish AUR packages
+    # Only the upstream repository holds the AUR publishing key.
+    if: github.repository == 'komaruworld/mocktail'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

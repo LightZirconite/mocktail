@@ -56,7 +56,7 @@ jobs:
             runner: ubuntu-24.04-arm
     env:
       FLATPAK_ARCH: ${{ matrix.arch }}
-      MOCKTAIL_PUBLISH: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_branch == 'main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+      MOCKTAIL_PUBLISH: ${{ github.repository == 'komaruworld/mocktail' && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_branch == 'main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
       MOCKTAIL_SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - name: Check out source
@@ -129,12 +129,13 @@ jobs:
   publish:
     name: Assemble multi-architecture Flatpak repository
     if: >-
+      github.repository == 'komaruworld/mocktail' && (
       (github.event_name == 'workflow_run' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event != 'pull_request' &&
       github.event.workflow_run.head_branch == 'main') ||
       (github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/main')
+      github.ref == 'refs/heads/main'))
     needs: flatpak
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -228,15 +229,53 @@ jobs:
         with:
           path: public
 
-  deploy-pages:
-    name: Publish Flatpak repository
+  release-bundles:
+    name: Attach Flatpak bundles to the continuous release
+    # Forks have neither the signing key nor the mocktail.bigrat.space site, so
+    # their unsigned bundles go next to the native packages instead.
     if: >-
+      github.repository != 'komaruworld/mocktail' && (
       (github.event_name == 'workflow_run' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event != 'pull_request' &&
       github.event.workflow_run.head_branch == 'main') ||
       (github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/main')
+      github.ref == 'refs/heads/main'))
+    needs: flatpak
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download both Flatpak bundles
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: Mocktail-*-flatpak
+          path: flatpak-bundles
+          merge-multiple: true
+
+      - name: Upload bundles to the continuous release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -Eeuo pipefail
+          for arch in x86_64 aarch64; do
+            test -s "flatpak-bundles/Mocktail-${arch}.flatpak"
+          done
+          gh release upload continuous flatpak-bundles/Mocktail-*.flatpak --clobber
+
+  deploy-pages:
+    name: Publish Flatpak repository
+    if: >-
+      github.repository == 'komaruworld/mocktail' && (
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_branch == 'main') ||
+      (github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main'))
     needs: publish
     runs-on: ubuntu-24.04
     timeout-minutes: 10
