@@ -175,6 +175,7 @@ bool ValidateAndMap(const ValueMap& yaml, ValueMap* environment,
       "graphics.vsync",
       "graphics.present_mode",
       "graphics.show_fps",
+      "graphics.mangohud",
       "performance.multithreaded_rendering",
       "performance.physics_worker_mode",
       "performance.memory_limit_mb",
@@ -355,6 +356,14 @@ bool ValidateAndMap(const ValueMap& yaml, ValueMap* environment,
       return false;
     }
     (*environment)["MOCKTAIL_SHOW_FPS"] = parsed ? "1" : "0";
+  }
+  if (const auto mangohud = value("graphics.mangohud"); mangohud.has_value()) {
+    bool parsed = false;
+    if (!ParseBoolean(*mangohud, &parsed)) {
+      *error = "graphics.mangohud must be true or false";
+      return false;
+    }
+    (*environment)["MOCKTAIL_MANGOHUD"] = parsed ? "1" : "0";
   }
   if (const auto multithreaded_rendering =
           value("performance.multithreaded_rendering");
@@ -929,6 +938,8 @@ bool ExportRuntimeConfigEnvironment(const RuntimeConfig& config,
       SetEnvironmentValue("MOCKTAIL_VSYNC", config.vsync_mode(), error) &&
       SetEnvironmentValue("MOCKTAIL_PRESENT_MODE", config.present_mode(), error) &&
       SetEnvironmentValue("MOCKTAIL_SHOW_FPS", config.show_fps() ? "1" : "0",
+                          error) &&
+      SetEnvironmentValue("MOCKTAIL_MANGOHUD", config.mangohud() ? "1" : "0",
                           error) &&
       SetEnvironmentValue(
           "MOCKTAIL_MULTITHREADED_RENDERING",

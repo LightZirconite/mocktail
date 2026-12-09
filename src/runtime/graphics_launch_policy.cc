@@ -363,14 +363,14 @@ bool ApplyGraphicsLaunchPolicy(const RuntimeConfig& config,
         !SetDefault("MOCKTAIL_GRAPHICS_QUALITY", "1", error)) {
       return false;
     }
-    if (config.show_fps()) {
+    if (config.mangohud()) {
       // MangoHud's implicit Vulkan layer is enabled by MANGOHUD=1. An
       // explicit MANGOHUD value, including 0, is left alone.
       if (!SetDefault("MANGOHUD", "1", error)) {
         return false;
       }
       std::fprintf(stderr,
-                   "  [runtime] show_fps: MangoHud overlay requested "
+                   "  [runtime] mangohud: overlay requested "
                    "(MANGOHUD=%s); it needs the MangoHud Vulkan layer\n",
                    std::getenv("MANGOHUD"));
     }

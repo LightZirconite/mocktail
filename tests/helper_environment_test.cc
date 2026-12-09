@@ -26,10 +26,10 @@ TEST(HelperEnvironmentTest, DropsClientSettingsOverrides) {
 }
 
 TEST(HelperEnvironmentTest, KeepsFpsOverlayOutOfHelpersOnlyWhenRequested) {
-  EXPECT_EQ(Build({"MANGOHUD=1", "MOCKTAIL_SHOW_FPS=1", "PATH=/bin"}),
-            (std::vector<std::string>{"MOCKTAIL_SHOW_FPS=1", "PATH=/bin"}));
-  EXPECT_EQ(Build({"MANGOHUD=1", "MOCKTAIL_SHOW_FPS=0"}),
-            (std::vector<std::string>{"MANGOHUD=1", "MOCKTAIL_SHOW_FPS=0"}));
+  EXPECT_EQ(Build({"MANGOHUD=1", "MOCKTAIL_MANGOHUD=1", "PATH=/bin"}),
+            (std::vector<std::string>{"MOCKTAIL_MANGOHUD=1", "PATH=/bin"}));
+  EXPECT_EQ(Build({"MANGOHUD=1", "MOCKTAIL_MANGOHUD=0"}),
+            (std::vector<std::string>{"MANGOHUD=1", "MOCKTAIL_MANGOHUD=0"}));
   EXPECT_EQ(Build({"MANGOHUD=1"}), std::vector<std::string>{"MANGOHUD=1"});
 }
 
