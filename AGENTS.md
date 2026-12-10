@@ -41,12 +41,16 @@ passent avant les habitudes par défaut d'un agent.
   ajouter son empreinte à `kShippedRuntimeConfigFingerprints` : le test
   `MatchesShippedExampleAndDocumentsEveryDefault` affiche la valeur. Sans elle,
   les configurations jamais modifiées ne suivraient plus les nouveaux réglages.
+- Avant d'ajouter ou de modifier un réglage envoyé à Roblox (`FFlag…`,
+  `FInt…`, `DFFlag…`, `DFInt…`), le vérifier sur le binaire avec
+  `scripts/audit_roblox_fast_flags.py` : un réglage envoyé sous le mauvais
+  préfixe est ignoré sans message, et il ne faut jamais réduire un budget en
+  dessous de la valeur d'origine de Roblox.
 
-## Échecs de CI déjà connus
+## CI
 
-Ces échecs existaient avant le fork et ne bloquent pas la release :
-
-- `WindowPointerCaptureSdlTest.X11` dans « Native build ».
-- Deux tests de scripts Python et la vérification du profil
-  `2.727.1199 (2628)` sans source de bootstrap figée, dans
-  « Repository contracts ».
+Le workflow « CI » doit être entièrement vert : « Repository contracts » et
+« Native build » sur x86_64 et aarch64. Un échec est une régression à
+corriger, pas un échec connu à ignorer. Les trois échecs hérités du dépôt
+d'origine ont été corrigés (scripts de test importables par `unittest`,
+pilote Vulkan logiciel `mesa-vulkan-drivers` sur les machines de CI).
