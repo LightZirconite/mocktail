@@ -15,7 +15,7 @@ tuned for AMD GPUs and the Steam Deck. On top of the original project it adds:
   textures that most desktop GPUs cannot read. Mocktail converts them about
   three times faster on the CPU, reuses its upload memory, and on AMD-only
   machines with Mesa (Steam Deck included) lets the GPU decode them instead.
-- **A built-in FPS counter**, drawn at the top of the game and in the window
+- **A built-in FPS counter**, in a small corner of the game and in the window
   title. See [Show the frame rate](#show-the-frame-rate).
 - **Web pages opened fullscreen** on the same screen as Roblox, with back and
   close buttons.
@@ -114,9 +114,9 @@ graphics:
   show_fps: true
 ```
 
-A badge such as `60 FPS | max 17 ms` appears at the top of the game, and in
-the window title. `max` is the slowest frame of the last half second: when it
-jumps, the game stuttered. The figures are also printed every 10 seconds when
+A small `60 FPS` badge appears in the top-right corner of the game, and the
+window title reads `Roblox | 60 FPS | max 17 ms`. `max` is the slowest frame of
+the last half second: when it jumps, the game stuttered. The figures are also printed every 10 seconds when
 Mocktail runs from a terminal. The in-game badge needs the default
 `direct-vulkan` backend.
 
