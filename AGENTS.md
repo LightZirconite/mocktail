@@ -37,7 +37,10 @@ passent avant les habitudes par défaut d'un agent.
   chargement des textures).
 - `config/mocktail.example.yaml` et `src/runtime/runtime_config_bootstrap.cc`
   documentent la même configuration et doivent rester identiques : un test le
-  vérifie.
+  vérifie. Quand ce modèle change (y compris en reprenant le dépôt d'origine),
+  ajouter son empreinte à `kShippedRuntimeConfigFingerprints` : le test
+  `MatchesShippedExampleAndDocumentsEveryDefault` affiche la valeur. Sans elle,
+  les configurations jamais modifiées ne suivraient plus les nouveaux réglages.
 
 ## Échecs de CI déjà connus
 
