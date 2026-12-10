@@ -15,8 +15,8 @@ tuned for AMD GPUs and the Steam Deck. On top of the original project it adds:
   textures that most desktop GPUs cannot read. Mocktail converts them about
   three times faster on the CPU, reuses its upload memory, and on AMD-only
   machines with Mesa (Steam Deck included) lets the GPU decode them instead.
-- **A built-in FPS counter**, in a small corner of the game and in the window
-  title. See [Show the frame rate](#show-the-frame-rate).
+- **A built-in FPS counter**, on by default, in a small corner of the game and
+  in the window title. See [Show the frame rate](#show-the-frame-rate).
 - **Web pages opened fullscreen** on the same screen as Roblox, with back and
   close buttons.
 
@@ -106,19 +106,19 @@ Flatpak uses the same app ID, so it finds them again.
 
 ## Show the frame rate
 
-Add `show_fps: true` under `graphics:` in `~/.config/mocktail/config.yaml`
-(Flatpak: `~/.var/app/space.bigrat.mocktail/config/mocktail/config.yaml`):
+It is on by default. A small `60 FPS` badge appears in the top-right corner of
+the game, and the window title reads `Roblox | 60 FPS | max 17 ms`. `max` is
+the slowest frame of the last half second: when it jumps, the game stuttered.
+The figures are also printed every 10 seconds when Mocktail runs from a
+terminal. The in-game badge needs the default `direct-vulkan` backend.
 
-```yaml
-graphics:
-  show_fps: true
-```
+To hide it, set `show_fps: false` under `graphics:` in
+`~/.config/mocktail/config.yaml` (Flatpak:
+`~/.var/app/space.bigrat.mocktail/config/mocktail/config.yaml`).
 
-A small `60 FPS` badge appears in the top-right corner of the game, and the
-window title reads `Roblox | 60 FPS | max 17 ms`. `max` is the slowest frame of
-the last half second: when it jumps, the game stuttered. The figures are also printed every 10 seconds when
-Mocktail runs from a terminal. The in-game badge needs the default
-`direct-vulkan` backend.
+As long as you have not edited that file, Mocktail rewrites it when its
+defaults change, so it always holds the current ones. Once you edit it,
+Mocktail keeps your version.
 
 Roblox caps itself at 60 FPS by default. To follow your screen's refresh rate
 instead, add `frame_rate_limit: display` under `graphics:`.
